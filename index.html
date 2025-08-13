@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Document</title>
+</head>
+<body>
+    <!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Butiful — Shopping & Food</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --accent:#ff6b6b;
+      --glass-bg: rgba(255,255,255,0.10);
+      --glass-border: rgba(255,255,255,0.18);
+      --glass-blur: 10px;
+    }
+
+    /* Reset + body */
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#0f1724 0%, #0b1220 100%);
+      color:#fff;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* ---------- LOGIN (glass) ---------- */
+    #loginScreen{
+      position:fixed; inset:0; z-index:2200;
+      display:flex; align-items:center; justify-content:center;
+      background-image: linear-gradient(135deg, rgba(10,20,40,0.6), rgba(20,12,30,0.35)), 
+                        url('https://images.unsplash.com/photo-1503264116251-35a269479413?q=80&w=1600&auto=format&fit=crop');
+      background-size:cover; background-position:center;
+      transition: opacity .8s ease, transform .8s ease;
+    }
+    .login-card{
+      width:380px; max-width:92%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border:1px solid var(--glass-border);
+      border-radius:16px;
+      box-shadow: 0 10px 40px rgba(3,8,23,0.65);
+      padding:22px;
+      backdrop-filter: blur(var(--glass-blur)) saturate(120%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(120%);
+      transform-origin:center;
+      animation: loginPop .6s ease;
+    }
+    @keyframes loginPop{
+      from{ opacity:0; transform: translateY(18px) scale(.98) }
+      to  { opacity:1; transform: translateY(0) scale(1) }
+    }
+    .login-title { font-weight:700; letter-spacing:.6px; font-size:1.25rem; color:#fff }
+    .login-sub { color:rgba(255,255,255,0.75); font-size:.92rem; margin-bottom:12px }
+
+    .glass-input {
+      background: rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07);
+      color: #fff; padding:10px 12px; border-radius:10px;
+    }
+    .btn-glass {
+      background: linear-gradient(90deg,var(--accent), #ff893e);
+      border:0; color:#fff; font-weight:600; box-shadow: 0 8px 22px rgba(255,105,97,0.14);
+      border-radius:10px; padding:10px 14px;
+    }
+    .login-hint { font-size:.85rem; color:rgba(255,255,255,0.7); margin-top:10px; text-align:center }
+
+    .hideLogin { opacity:0; transform: scale(1.06); pointer-events:none }
+
+    /* ---------- NAVBAR ---------- */
+    .navbar{
+      background: linear-gradient(180deg, rgba(2,6,23,0.9), rgba(5,10,25,0.85)) !important;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      z-index:1200;
+    }
+    .navbar-brand { font-weight:800; letter-spacing:1px; color: #fff !important }
+
+    /* spacer for fixed-top navbar */
+    .spacer { height:72px }
+
+    /* ---------- MAIN LAYOUT ---------- */
+    main.container {
+      padding-top:18px;
+      padding-bottom:80px;
+      max-width:1200px;
+      margin: 0 auto;
+    }
+
+    /* ---------- HERO CAROUSEL with glass caption ---------- */
+    .hero-img { width:100%; height:420px; object-fit:cover; border-radius:14px; display:block; }
+    .hero-caption {
+      position:absolute; left:28px; bottom:28px;
+      background: linear-gradient(180deg, rgba(18,20,28,0.2), rgba(8,10,16,0.45));
+      border:1px solid rgba(255,255,255,0.06);
+      padding:18px 20px; border-radius:12px; color:#fff; max-width:56%;
+      backdrop-filter: blur(6px);
+    }
+    .hero-caption h3{ margin:0 0 6px 0; font-size:1.25rem; font-weight:800 }
+    .hero-caption p{ margin:0; color:rgba(255,255,255,0.85) }
+
+    /* small screens hero caption */
+    @media(max-width:768px){
+      .hero-caption{ max-width:86%; left:14px; right:14px; bottom:16px; padding:12px }
+      .hero-img{ height:240px }
+    }
+
+    /* ---------- OFFERS CAROUSEL ---------- */
+    .offers-card { border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,0.04); box-shadow: 0 12px 34px rgba(2,8,22,0.45) }
+    .offers-img { width:100%; height:220px; object-fit:cover; display:block }
+
+    /* ---------- SECTION TITLES ---------- */
+    .section-title {
+      display:flex; align-items:center; gap:12px; margin:22px 0 10px;
+      color: #fff; font-weight:700; letter-spacing:.3px;
+    }
+    .section-sub { color:rgba(255,255,255,0.7); font-weight:500 }
+
+    /* ---------- NETFLIX-STYLE HORIZONTAL SCROLLER (auto) ---------- */
+    .poster-row {
+      position:relative; overflow:hidden; padding:10px 0;
+      border-radius:10px;
+    }
+    .poster-track {
+      display:flex; gap:14px; align-items:center;
+      animation: posterScroll 28s linear infinite;
+      padding-bottom:6px;
+      /* smooth continuous */
+    }
+    .poster-item {
+      flex:0 0 auto; width:210px; border-radius:10px; overflow:hidden; cursor:pointer;
+      transform-origin:center; transition: transform .28s ease;
+      box-shadow: 0 8px 26px rgba(2,8,18,0.6);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .poster-item img { width:100%; height:300px; object-fit:cover; display:block; transition: transform .35s ease; }
+    .poster-item:hover{ transform: translateY(-6px) scale(1.02) }
+    .poster-item:hover img{ transform: scale(1.06) }
+    .poster-caption { position:relative; padding:12px 10px; background: linear-gradient(180deg, rgba(0,0,0,0.0), rgba(0,0,0,0.35)); color:#fff; font-weight:700; font-size:.96rem }
+    @keyframes posterScroll {
+      0%{ transform: translateX(0) }
+      100%{ transform: translateX(-50%) }
+    }
+    /* pause on hover */
+    .poster-row:hover .poster-track { animation-play-state:paused }
+
+    /* responsive */
+    @media(max-width:992px){
+      .poster-item{ width:170px } .poster-item img{ height:240px }
+      .hero-img{ height:320px } .offers-img{ height:160px }
+    }
+    @media(max-width:576px){
+      .poster-item{ width:140px } .poster-item img{ height:190px }
+      .hero-img{ height:220px } .offers-img{ height:120px }
+    }
+
+    /* ---------- small helpers ---------- */
+    .glass-pill { background: rgba(255,255,255,0.06); border-radius:999px; padding:6px 10px; font-weight:600; color:#fff; border:1px solid rgba(255,255,255,0.04) }
+    .mb-28 { margin-bottom:28px }
+    /* Fullscreen Banner */
+    .banner-slider {
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      margin-top: 60px;
+      position: relative;
+    }
+
+    .banner-track {
+      display: flex;
+      width: 300%;
+      height: 100%;
+      animation: slideBanner 1000s infinite;
+    }
+
+    .banner-track video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @keyframes slideBanner {
+      0% { transform: translateX(0%); }
+      33% { transform: translateX(-100%); }
+      66% { transform: translateX(-200%); }
+      100% { transform: translateX(0%); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN (glass) -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div>
+          <div class="login-title">Welcome to Butiful</div>
+          <div class="login-sub">Login to open shopping & food world</div>
+        </div>
+        <div style="text-align:right">
+          <div class="glass-pill">v1.0</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <input class="glass-input mb-2" placeholder="Username" id="loginUser" />
+        <input class="glass-input mb-2" placeholder="Password" type="password" id="loginPass" />
+        <div style="display:flex;gap:10px;margin-top:10px">
+          <button class="btn-glass flex-fill" onclick="enterSite()">Login</button>
+          <button class="btn btn-outline-light" style="border-radius:12px" onclick="alert('Register flow not implemented')">Register</button>
+        </div>
+        <div class="login-hint">No backend — front-end demo. Click login to continue.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container-fluid" style="max-width:1200px;margin:0 auto;">
+      <a class="navbar-brand" href="#">BUZZLY</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMain">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link active" href="#">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#shop">Shop</a></li>
+          <li class="nav-item"><a class="nav-link" href="#food">Food</a></li>
+          <li class="nav-item"><a class="nav-link" href="#offers">Offers</a></li>
+          <li class="nav-item"><a class="nav-link" href="#offers">Maps</a></li>
+          <li class="nav-item"><a class="nav-link" href="#offers">Community</a></li>
+          <li class="nav-item"><a class="nav-link" href="#offers">Shop</a></li>
+          <li class="nav-item"><a class="nav-link" href="#offers">Connect</a></li>
+          <li class="nav-item"><a class="nav-link" href="#offers">EXPLORE</a></li>
+        </ul>
+        <form class="d-flex" onsubmit="event.preventDefault()">
+          <input class="form-control me-2" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.05);color:#fff;border-radius:10px;padding:8px 12px" placeholder="Search">
+          <button class="btn btn-outline-light ms-2">Search</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+
+  <!-- spacer for fixed navbar -->
+  <div class="spacer"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="container">
+
+    <!-- HERO BANNERS (shopping-style) -->
+    <section class="mb-28">
+      <div id="heroCarousel" class="position-relative carousel slide" data-bs-ride="carousel" data-bs-interval="4500">
+        <div class="carousel-inner">
+          <div class="carousel-item active position-relative">
+            <img src="https://cmsimages.shoppersstop.com/Independence_EOSS_preview_sale_web_76c38f494f/Independence_EOSS_preview_sale_web_76c38f494f.png" alt="Shop Banner 1" class="hero-img">
+            <div class="hero-caption">
+              <h3></h3>
+              <p></p>
+            </div>
+          </div>
+          <div class="carousel-item position-relative">
+            <img src="https://cmsimages.shoppersstop.com/spykar_static_web_19e0b2402c/spykar_static_web_19e0b2402c.png" alt="Shop Banner 2" class="hero-img">
+            <div class="hero-caption">
+              <h3></h3>
+              <p></p>
+            </div>
+          </div>
+          <div class="carousel-item position-relative">
+            <img src="https://cmsimages.shoppersstop.com/Palmonas_web_7697cdfca8/Palmonas_web_7697cdfca8.png" alt="Shop Banner 3" class="hero-img">
+            <div class="hero-caption">
+              <h3></h3>
+              <p></p>
+            </div>
+          </div>
+        </div>
+
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev" aria-label="Previous">
+          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next" aria-label="Next">
+          <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- OFFERS CAROUSEL -->
+    <section id="offers" class="mb-28">
+      <div class="section-title">
+        <div class="glass-pill">Hot Offers</div>
+        <div class="section-sub">Best deals & coupons</div>
+      </div>
+
+      <div id="offersCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3200">
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="https://cmsimages.shoppersstop.com/axis_bank_strip_web02_aeee6a2751/axis_bank_strip_web02_aeee6a2751.png" class="d-block w-100">
+              </div>
+              <div class="carousel-item">
+                <img src="https://cmsimages.shoppersstop.com/Strips_web_4b56b39d21/Strips_web_4b56b39d21.png" class="d-block w-100">
+              </div>
+              <div class="carousel-item">
+                <img src="https://cmsimages.shoppersstop.com/hdfc_strip_web_de68992eef/hdfc_strip_web_de68992eef.jpg" class="d-block w-100">
+              </div>
+            </div>
+          </div>
+
+        <button class="" type="button" data-bs-target="#offersCarousel" data-bs-slide="prev" aria-label="Previous">
+          <span class="" aria-hidden="true"></span>
+        </button>
+        <button class="" type="button" data-bs-target="#offersCarousel" data-bs-slide="next" aria-label="Next">
+          <span class="" aria-hidden="true"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- NETFLIX-STYLE HORIZONTAL POSTER ROW for Food Delivery -->
+    <section id="food" class="mb-28">
+      <div class="section-title">
+        <div class="glass-pill">Food Delivery</div>
+        <div class="section-sub">Open app websites</div>
+      </div>
+
+      <div class="poster-row">
+        <!-- poster-track duplicated (2x) for seamless scroll -->
+        <div class="poster-track" id="posterTrack">
+          <!-- Slide set A -->
+          <div class="poster-item" onclick="openExternal('https://www.swiggy.com')">
+            <img src="https://i.pinimg.com/736x/03/6e/4a/036e4ac5e17c4408d8efe8ac6f6b7633.jpg" alt="Swiggy">
+            <div class="poster-caption">Swiggy</div>
+          </div>
+          <div class="poster-item" onclick="openExternal('https://www.zomato.com')">
+            <img src="https://i.pinimg.com/1200x/7a/98/42/7a98423910f82e296ca76822a12e054a.jpg" alt="Zomato">
+            <div class="poster-caption">Zomato</div>
+          </div>
+          <div class="poster-item" onclick="openExternal('https://www.dominos.co.in')">
+            <img src="https://i.pinimg.com/736x/69/94/2e/69942ecafba3a4d64763b8288c7ff5b4.jpg" alt="Dominos">
+            <div class="poster-caption">Domino's Pizza</div>
+          </div>
+          <div class="poster-item" onclick="openExternal('https://online.kfc.co.in')">
+            <img src="https://i.pinimg.com/736x/7a/c7/14/7ac7147dbb7823c28469398a493d4229.jpg" alt="KFC">
+            <div class="poster-caption">KFC</div>
+          </div>
+          <div class="poster-item" onclick="openExternal('https://www.burgerking.in')">
+            <img src="https://i.pinimg.com/474x/e4/52/ac/e452ac90af5362dfb1322149f30f1f10.jpg" alt="Burger King">
+            <div class="poster-caption">Burger King</div>
+          </div>
+          <div class="poster-item" onclick="openExternal('https://www.mcdonalds.com')">
+            <img src="https://i.pinimg.com/736x/cd/ed/2c/cded2c818f8f9cbf77735f0d21afa5b7.jpg" alt="McDonald's">
+            <div class="poster-caption">McDonald's</div>
+          </div>
+
+          <!-- Repeat same items for smooth seamless scroll -->
+          <div class="poster-item" onclick="openExternal('https://www.starbucks.com/')">
+            <img src="https://i.pinimg.com/736x/d7/ea/be/d7eabe758096f19520b1d0ce61296038.jpg" alt="starbucks">
+            <div class="poster-caption">StarBucks</div>
+          </div>
+          <div class="poster-item" onclick="openExternal('https://www.zeptonow.com/uncl/zepto-cafe')">
+            <img src="https://i.pinimg.com/1200x/a3/13/54/a313547cdfb9ccf84f2c108b96fef270.jpg" alt="zepto-cafe">
+            <div class="poster-caption">zepto cafe</div>
+          </div>
+          <div class="poster-item" onclick="openExternal('https://www.dominos.co.in')">
+            <img src="https://i.pinimg.com/736x/69/94/2e/69942ecafba3a4d64763b8288c7ff5b4.jpg" alt="Dominos">
+            <div class="poster-caption">Domino's Pizza</div>
+          </div>
+          <div class="poster-item" onclick="openExternal('https://online.kfc.co.in')">
+            <img src="https://i.pinimg.com/736x/7a/c7/14/7ac7147dbb7823c28469398a493d4229.jpg" alt="KFC">
+            <div class="poster-caption">KFC</div>
+          </div>
+          <div class="poster-item" onclick="openExternal('https://www.burgerking.in')">
+            <img src="https://i.pinimg.com/474x/e4/52/ac/e452ac90af5362dfb1322149f30f1f10.jpg" alt="Burger King">
+            <div class="poster-caption">Burger King</div>
+          </div>
+          <div class="poster-item" onclick="openExternal('https://www.mcdonalds.com')">
+            <img src="https://i.pinimg.com/736x/cd/ed/2c/cded2c818f8f9cbf77735f0d21afa5b7.jpg" alt="McDonald's">
+            <div class="poster-caption">McDonald's</div>
+          </div>
+        </div>
+      </div>
+      <div id="offersCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3200">
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_3480,h_676/portal/m/seo/app_download_dweb_new.png" class="d-block w-100">
+              </div>
+              <div class="carousel-item">
+                <img src="https://b.zmtcdn.com/data/o2_assets/e067a1cf0d3fe27b366402b98b994e9f1716296909.png" class="d-block w-100">
+              </div>
+              <div class="carousel-item">
+                <img src="https://cdn.zeptonow.com/production/tr:w-1280,ar-9600-1887,pr-true,f-auto,q-80/inventory/banner/42aa0b53-0a9e-46e5-8aa6-41448fc4643b.png" class="d-block w-100">
+              </div>
+            </div>
+          </div>
+          <!-- NETFLIX-STYLE HORIZONTAL POSTER ROW for Food Delivery -->
+    <section id="food" class="mb-28">
+        <div class="section-title">
+          <div class="glass-pill">Shoping Websites</div>
+          <div class="section-sub">Open app websites</div>
+        </div>
+  
+        <div class="poster-row">
+          <!-- poster-track duplicated (2x) for seamless scroll -->
+          <div class="poster-track" id="posterTrack">
+            <!-- Slide set A -->
+            <div class="poster-item" onclick="openExternal('https://www.amazon.in/')">
+              <img src="https://i.pinimg.com/736x/00/52/0f/00520fcad2bf34cd7b8fb82cb8b42935.jpg" alt="Amazon">
+              <div class="poster-caption">Amazon</div>
+            </div>
+            <div class="poster-item" onclick="openExternal('https://www.flipkart.com/')">
+              <img src="https://i.pinimg.com/1200x/64/fb/3c/64fb3ca16c81ba66049e1703c17b6940.jpg" alt="flipkart">
+              <div class="poster-caption">flipkart</div>
+            </div>
+            <div class="poster-item" onclick="openExternal('https://www.snapdeal.com/')">
+              <img src="https://i.pinimg.com/736x/fd/c7/09/fdc709dd4b8fb939a3c571dd699971fa.jpg" alt="snapdeal">
+              <div class="poster-caption">Snapdeal</div>
+            </div>
+            <div class="poster-item" onclick="openExternal('https://www.tatacliq.com/')">
+              <img src="https://images.yourstory.com/cs/images/companies/1326796817985267837104283352059694705167994n-1597820899951.png?fm=auto&ar=1:1&mode=fill&fill=solid&fill-color=fff" alt="tatacliq">
+              <div class="poster-caption">tatacliq</div>
+            </div>
+            <div class="poster-item" onclick="openExternal('https://www.jiomart.com/')">
+              <img src="https://www.thebusinessscroll.com/wp-content/uploads/2025/01/JioMart.webp" alt="jiomart">
+              <div class="poster-caption">jiomart</div>
+            </div>
+            <div class="poster-item" onclick="openExternal('https://blinkit.com/')">
+              <img src="https://cdn.siasat.com/wp-content/uploads/2023/02/Blinkit.jpg" alt="blinkit">
+              <div class="poster-caption">blinkit</div>
+            </div>
+  
+            <!-- Repeat same items for smooth seamless scroll -->
+            <div class="poster-item" onclick="openExternal('https://www.sayweee.com/en')">
+              <img src="https://supersourcing.com/case-studies/img/bannar/dunzo.webp" alt="sayweee">
+              <div class="poster-caption">sayweee</div>
+            </div>
+            <div class="poster-item" onclick="openExternal('https://www.bigbasket.com/?nc=logo')">
+              <img src="https://www.adgully.com/img/800/201808/bigbasket.jpg" alt="bigbasket">
+              <div class="poster-caption">bigbasket</div>
+            </div>
+            <div class="poster-item" onclick="openExternal('https://www.snapdeal.com/')">
+              <img src="https://i.pinimg.com/736x/fd/c7/09/fdc709dd4b8fb939a3c571dd699971fa.jpg" alt="snapdeal">
+              <div class="poster-caption">snapdeal</div>
+            </div>
+            <div class="poster-item" onclick="openExternal('https://www.tatacliq.com/')">
+              <img src="https://images.yourstory.com/cs/images/companies/1326796817985267837104283352059694705167994n-1597820899951.png?fm=auto&ar=1:1&mode=fill&fill=solid&fill-color=fff" alt="tatacliq">
+              <div class="poster-caption">tatacliq</div>
+            </div>
+            <div class="poster-item" onclick="openExternal('https://www.jiomart.com/')">
+              <img src="https://www.thebusinessscroll.com/wp-content/uploads/2025/01/JioMart.webp" alt="jiomart">
+              <div class="poster-caption">jiomart</div>
+            </div>
+            <div class="poster-item" onclick="openExternal('https://blinkit.com/')">
+              <img src="https://cdn.siasat.com/wp-content/uploads/2023/02/Blinkit.jpg" alt="blinkit">
+              <div class="poster-caption">blinkit</div>
+            </div>
+          </div>
+        </div>
+    </div>
+    <div id="offersCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3200">
+      <div class="carousel-inner">
+          <div class="carousel-item active">
+              <img src="https://rukminim1.flixcart.com/fk-p-flap/3240/540/image/74f0ad81e44e6e6f.jpg?q=60" class="d-block w-100">
+            </div>
+            <div class="carousel-item">
+              <img src="https://rukminim1.flixcart.com/fk-p-flap/3240/540/image/076c4f2ee87225d7.jpg?q=60" class="d-block w-100">
+            </div>
+            <div class="carousel-item">
+              <img src="https://cdn.grofers.com/cdn-cgi/image/f=auto,fit=scale-down,q=70,metadata=none,w=2700/layout-engine/2022-05/Group-33704.jpg" class="d-block w-100">
+            </div>
+  </div>
+</div>
+<!-- NETFLIX-STYLE HORIZONTAL POSTER ROW for Food Delivery -->
+<section id="food" class="mb-28">
+<div class="section-title">
+<div class="glass-pill">Fashion&Lifestyle</div>
+<div class="section-sub">Open app websites</div>
+</div>
+
+<div class="poster-row">
+<!-- poster-track duplicated (2x) for seamless scroll -->
+<div class="poster-track" id="posterTrack">
+  <!-- Slide set A -->
+  <div class="poster-item" onclick="openExternal('https://www.myntra.com/')">
+    <img src="https://wareiq-prelogin.s3.ap-south-1.amazonaws.com/wp-content/uploads/2024/08/22144831/PPOB-for-Myntra-1-1.png" alt="myntra">
+    <div class="poster-caption">myntra</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.ajio.com/')">
+    <img src="https://keevurds.com/wp-content/uploads/2023/11/Ajio-launched-Ajiogram.png" alt="ajio">
+    <div class="poster-caption">ajio</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.nykaa.com/')">
+    <img src="https://infashionbusiness.com/admin_assets/images/products/infashion-1716449590.jpg" alt="nykaa">
+    <div class="poster-caption">nykaa</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://freakins.com/')">
+    <img src="https://static-asset.inc42.com/social/Koovs_datalabs-inc42.jpg" alt="freakins">
+    <div class="poster-caption">freakins</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.bewakoof.com/')">
+    <img src="https://cdn.dribbble.com/userupload/23341999/file/original-e8866d7f5bfd8e96840800af427ffe13.png" alt="bewakoof">
+    <div class="poster-caption">bewakoof</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://thefoxykind.com/')">
+    <img src="https://i.pinimg.com/280x280_RS/d8/52/57/d852578feb439085fb102b602735cfba.jpg" alt="thefoxykind">
+    <div class="poster-caption">thefoxykind</div>
+  </div>
+
+  <!-- Repeat same items for smooth seamless scroll -->
+  <div class="poster-item" onclick="openExternal('https://uptownie.com/')">
+    <img src="https://pbs.twimg.com/profile_images/1082920321727062016/nQCbne2u_400x400.jpg" alt="uptownie">
+    <div class="poster-caption">uptownie</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.lifestylestores.com/in/en')">
+    <img src="https://files.yappe.in/place/full/lifestyle-stores-6501658.webp" alt="lifestylestores">
+    <div class="poster-caption">lifestylestores</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.nykaa.com/')">
+    <img src="https://infashionbusiness.com/admin_assets/images/products/infashion-1716449590.jpg" alt="nykaa">
+    <div class="poster-caption">nykaa</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://freakins.com/')">
+    <img src="https://static-asset.inc42.com/social/Koovs_datalabs-inc42.jpg" alt="freakins">
+    <div class="poster-caption">freakins</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.bewakoof.com/')">
+    <img src="https://www.thebusinessscroll.com/wp-content/uploads/2025/01/JioMart.webp" alt="bewakoof">
+    <div class="poster-caption">bewakoof</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://thefoxykind.com/')">
+    <img src="https://i.pinimg.com/280x280_RS/d8/52/57/d852578feb439085fb102b602735cfba.jpg" alt="thefoxykind">
+    <div class="poster-caption">thefoxykind</div>
+  </div>
+</div>
+</div>
+</div>
+</div>
+<!-- NETFLIX-STYLE HORIZONTAL POSTER ROW for Food Delivery -->
+<section id="food" class="mb-28">
+<div class="section-title">
+<div class="glass-pill">Home&Beauty</div>
+<div class="section-sub">Open app websites</div>
+</div>
+
+<div class="poster-row">
+<!-- poster-track duplicated (2x) for seamless scroll -->
+<div class="poster-track" id="posterTrack">
+  <!-- Slide set A -->
+  <div class="poster-item" onclick="openExternal('https://www.croma.com/')">
+    <img src="https://lh3.googleusercontent.com/lkMNWceq0mptZOp2IdDnw-i4lcXHBb_c1WPWb8g6-Vzhi1a9MTDVB1bX3KHXPXs4CNRveplZ6X5EypC_whs0rz4DA5gUI4LXqJEFHtIo0g=w512-rw" alt="croma">
+    <div class="poster-caption">croma</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.reliancedigital.in/')">
+    <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/58/89/e0/5889e06f-0271-edbe-67c3-a3299a859282/AppIcon-0-0-1x_U007emarketing-0-10-0-0-85-220.png/1200x630wa.png" alt="reliancedigital">
+    <div class="poster-caption">reliancedigital</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.vijaysales.com/')">
+    <img src="https://imgproxy.eneba.games/DB0WaZns5fBWuOyYslbfT_ccK_E9WFpnoZBYGBeB5EA/rs:fit:350/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9L/U05ONjVyZkdwdGpO/X3M2ZlRlTTdzMjFu/S2c3Y2hQZk1uVHNw/SFJfaGhJLmpwZw" alt="vijaysales">
+    <div class="poster-caption">vijaysales</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.purplle.com/')">
+    <img src="https://cdn6.aptoide.com/imgs/f/4/0/f4065a4bc002b1a84d673c9a4e07ea88_icon.jpg" alt="purplle">
+    <div class="poster-caption">purplle</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.pepperfry.com/')">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTz_ktm3JV36cMzWBNuE4UIMZWVSyWu6jYmFUVqTardQibir4kFVOMdbuooIHfnWWnHnWI&usqp=CAU" alt="pepperfry">
+    <div class="poster-caption">pepperfry</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.ikea.com/in/en/')">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNnc-aoXW55JXu7nYk0ypAh8Mk-32ZmS7sjPdb0lED0qFNsHNsQ_dwHcYKTowERCrYXHE&usqp=CAU" alt="ikea">
+    <div class="poster-caption">ikea</div>
+  </div>
+
+  <!-- Repeat same items for smooth seamless scroll -->
+  <div class="poster-item" onclick="openExternal('https://www.urbanladder.com/')">
+    <img src="https://t3.ftcdn.net/jpg/03/43/60/12/360_F_343601234_l3ADJ2C88wxQAu1jWhfel1Y2gk1kpi5Q.jpg" alt="urbanladder">
+    <div class="poster-caption">urbanladder</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.urbancompany.com/vijayawada')">
+    <img src="https://bizbracket.in/wp-content/uploads/2024/04/Urban-Company-Success-Story.jpg" alt="urbancompany">
+    <div class="poster-caption">urbancompany</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.vijaysales.com/')">
+    <img src="https://imgproxy.eneba.games/DB0WaZns5fBWuOyYslbfT_ccK_E9WFpnoZBYGBeB5EA/rs:fit:350/ar:1/czM6Ly9wcm9kdWN0/cy5lbmViYS5nYW1l/cy9wcm9kdWN0cy9L/U05ONjVyZkdwdGpO/X3M2ZlRlTTdzMjFu/S2c3Y2hQZk1uVHNw/SFJfaGhJLmpwZw" alt="vijaysales">
+    <div class="poster-caption">vijaysales</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.purplle.com/')">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTz_ktm3JV36cMzWBNuE4UIMZWVSyWu6jYmFUVqTardQibir4kFVOMdbuooIHfnWWnHnWI&usqp=CAU" alt="pepperfry">
+    <div class="poster-caption">pepperfry</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.ikea.com/in/en/')">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNnc-aoXW55JXu7nYk0ypAh8Mk-32ZmS7sjPdb0lED0qFNsHNsQ_dwHcYKTowERCrYXHE&usqp=CAU" alt="ikea">
+    <div class="poster-caption">ikea</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.urbanladder.com/')">
+    <img src="https://t3.ftcdn.net/jpg/03/43/60/12/360_F_343601234_l3ADJ2C88wxQAu1jWhfel1Y2gk1kpi5Q.jpg" alt="urbanladder">
+    <div class="poster-caption">urbanladder</div>
+  </div>
+</div>
+</div>
+</div>
+</div>
+<div id="offersCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3200">
+  <div class="carousel-inner">
+      <div class="carousel-item active">
+          <img src="https://cdn.jiostore.online/v2/jmd-asp/jdprod/wrkr/company/1/applications/645a057875d8c4882b096f7e/theme/pictures/free/original/theme-image-1754545362439.jpeg" class="d-block w-100">
+        </div>
+        <div class="carousel-item">
+          <img src="https://media6.ppl-media.com/tr:w-1280,c-at_max,pr-true,dpr-2/mediafiles/ecomm/misc/1754760246_ag-__free_ricewater_toner_rs.225_on_rs.499__buy_2_get_extra_10_off_2560x544.jpeg" class="d-block w-100">
+        </div>
+        <div class="carousel-item">
+          <img src="https://cdn.jiostore.online/v2/jmd-asp/jdprod/wrkr/company/1/applications/645a057875d8c4882b096f7e/theme/pictures/free/original/theme-image-1749042131029.jpeg" class="d-block w-100">
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- NETFLIX-STYLE HORIZONTAL POSTER ROW for Food Delivery -->
+  <section id="food" class="mb-28">
+  <div class="section-title">
+  <div class="glass-pill">Movie Tickets</div>
+  <div class="section-sub">Open app websites</div>
+  </div>
+  
+  <div class="poster-row">
+  <!-- poster-track duplicated (2x) for seamless scroll -->
+  <div class="poster-track" id="posterTrack">
+    <!-- Slide set A -->
+    <div class="poster-item" onclick="openExternal('https://www.district.in/')">
+      <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/55/11/83/5511831b-6495-786b-518f-1643c6e928a5/AppIcon-0-0-1x_U007ephone-0-0-0-1-0-85-220.png/1200x600wa.png" alt="district">
+      <div class="poster-caption">district</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://in.bookmyshow.com/')">
+      <img src="https://i1.wp.com/www.imobileandroid.com/wp-content/uploads/2017/06/Screenshot_2017-06-03-17-16-28-e1496635006312.png?fit=480%2C627&ssl=1" alt="bookmyshow">
+      <div class="poster-caption">bookmyshow</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://paytm.com/')">
+      <img src="https://logowik.com/content/uploads/images/paytm6482.jpg" alt="paytm">
+      <div class="poster-caption">paytm</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://www.pvrcinemas.com/')">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSQ9n3UTuwWULtgkEbcfAIRs7kIq5YYLRUqEHCBgvX3bscIwgbaB7fLnzOPTNQFtj5hFOA&usqp=CAU" alt="pvrcinemas">
+      <div class="poster-caption">pvrcinemas</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://www.inoxmovies.com/')">
+      <img src="https://yt3.googleusercontent.com/EiKyvEHnWFebNqVFYnStea5MUMzhWHTrNRMNKHSUNnhOYy18aHVawIboWoch4fkHfkjeZHAfxv0=s900-c-k-c0x00ffffff-no-rj" alt="inoxmovies">
+      <div class="poster-caption">inoxmovies</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://cinepolisindia.com/')">
+      <img src="https://5.imimg.com/data5/SELLER/Default/2022/2/CW/OH/JN/54869420/cinepolis-advertising-service-500x500.jpeg" alt="cinepolisindia">
+      <div class="poster-caption">cinepolisindia</div>
+    </div>
+  
+    <!-- Repeat same items for smooth seamless scroll -->
+    <div class="poster-item" onclick="openExternal('https://ticketnew.com/movies')">
+      <img src="https://content3.jdmagicbox.com/v2/comp/chennai/p1/044pxx44.xx44.091230211300.l7p1/catalogue/ticketnew-com-head-office-aminjikarai-chennai-internet-websites-for-cinema-ticketing-kc4pnfduvd.jpg" alt="ticketnew">
+      <div class="poster-caption">ticketnew</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://www.justickets.in/cities')">
+      <img src="https://cdn6.aptoide.com/imgs/9/3/3/9335c095d6a752d89751cdf3993f4a81_fgraphic.jpg" alt="justickets">
+      <div class="poster-caption">justickets</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://paytm.com/')">
+      <img src="https://logowik.com/content/uploads/images/paytm6482.jpg" alt="paytm">
+      <div class="poster-caption">paytm</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://www.pvrcinemas.com/')">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSQ9n3UTuwWULtgkEbcfAIRs7kIq5YYLRUqEHCBgvX3bscIwgbaB7fLnzOPTNQFtj5hFOA&usqp=CAU" alt="pvrcinemas">
+      <div class="poster-caption">pvrcinemas</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://www.inoxmovies.com/')">
+      <img src="https://yt3.googleusercontent.com/EiKyvEHnWFebNqVFYnStea5MUMzhWHTrNRMNKHSUNnhOYy18aHVawIboWoch4fkHfkjeZHAfxv0=s900-c-k-c0x00ffffff-no-rj" alt="inoxmovies">
+      <div class="poster-caption">inoxmovies</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://cinepolisindia.com/')">
+      <img src="https://5.imimg.com/data5/SELLER/Default/2022/2/CW/OH/JN/54869420/cinepolis-advertising-service-500x500.jpeg" alt="cinepolisindia">
+      <div class="poster-caption">cinepolisindia</div>
+    </div>
+  </div>
+  </div>
+  </div>
+</div>
+<!-- NETFLIX-STYLE HORIZONTAL POSTER ROW for Food Delivery -->
+<section id="food" class="mb-28">
+<div class="section-title">
+<div class="glass-pill">Streaming Ott</div>
+<div class="section-sub">Open app websites</div>
+</div>
+
+<div class="poster-row">
+<!-- poster-track duplicated (2x) for seamless scroll -->
+<div class="poster-track" id="posterTrack">
+  <!-- Slide set A -->
+  <div class="poster-item" onclick="openExternal('https://www.netflix.com/in/')">
+    <img src="https://i.ytimg.com/vi/GV3HUDMQ-F8/hqdefault.jpg" alt="netflix">
+    <div class="poster-caption">netflix</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.primevideo.com/collection/IncludedwithPrime')">
+    <img src="https://i.pinimg.com/736x/30/00/4b/30004ba136ac104ca7b33216b4576cb5.jpg" alt="primevideo">
+    <div class="poster-caption">primevideo</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.hotstar.com/in/home')">
+    <img src="https://m.media-amazon.com/images/I/41F9mjnTWpL._UF1000,1000_QL80_.jpg" alt="hotstar">
+    <div class="poster-caption">hotstar</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.zee5.com/')">
+    <img src="https://play-lh.googleusercontent.com/hTyywmiwIURzSWU1GD_dG9rMDCMPC0jCL1SRzm6gxjo0SUZuaFkUerN0kIkzCjZTn7w=w240-h480-rw" alt="zee5">
+    <div class="poster-caption">zee5</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.sonyliv.com/')">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/f/f7/SonyLIV_2020.png" alt="sonyliv">
+    <div class="poster-caption">sonyliv</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.aha.video/')">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3z5M7T4aD2sdEfa6loG9xJxajf5Xl1GFcdLtX2goe5y-jw_XPtg0omO-7LJU9IiBDDeg&usqp=CAU" alt="aha">
+    <div class="poster-caption">aha</div>
+  </div>
+
+  <!-- Repeat same items for smooth seamless scroll -->
+  <div class="poster-item" onclick="openExternal('https://www.5movierulz.pizza/')">
+    <img src="https://trendinghub24.in/File/A%20Simple%20Guide%20to%20Know%20about%C2%A0Movierulz%20gz%20TV.jpg" alt=".5movierulz">
+    <div class="poster-caption">.5movierulz</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://foo.ibomma.rodeo/telugu-movies/')">
+    <img src="https://cdn.bappamtv.com/images/bappam.jpg" alt="bappam">
+    <div class="poster-caption">bappam</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.hotstar.com/in/home')">
+    <img src="https://m.media-amazon.com/images/I/41F9mjnTWpL._UF1000,1000_QL80_.jpg" alt="hotstar">
+    <div class="poster-caption">hotstar</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.zee5.com/')">
+    <img src="https://play-lh.googleusercontent.com/hTyywmiwIURzSWU1GD_dG9rMDCMPC0jCL1SRzm6gxjo0SUZuaFkUerN0kIkzCjZTn7w=w240-h480-rw" alt="zee5">
+    <div class="poster-caption">zee5</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.sonyliv.com/')">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/f/f7/SonyLIV_2020.png" alt="sonyliv">
+    <div class="poster-caption">sonyliv</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.aha.video/')">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3z5M7T4aD2sdEfa6loG9xJxajf5Xl1GFcdLtX2goe5y-jw_XPtg0omO-7LJU9IiBDDeg&usqp=CAU" alt="aha">
+    <div class="poster-caption">aha</div>
+  </div>
+</div>
+</div>
+</div>
+</div>
+<!-- NETFLIX-STYLE HORIZONTAL POSTER ROW for Food Delivery -->
+<section id="food" class="mb-28">
+<div class="section-title">
+<div class="glass-pill">movies& Reviews</div>
+<div class="section-sub">Open app websites</div>
+</div>
+
+<div class="poster-row">
+<!-- poster-track duplicated (2x) for seamless scroll -->
+<div class="poster-track" id="posterTrack">
+  <!-- Slide set A -->
+  <div class="poster-item" onclick="openExternal('https://www.imdb.com/')">
+    <img src="https://yt3.googleusercontent.com/v9COMuQA-lnNR2j16Ufm8Sx82NgvXCiFU-AE-DYkd51wqRYuG0HLVhBvuDTsCaAs-iSL7lON=s900-c-k-c0x00ffffff-no-rj" alt="imdb">
+    <div class="poster-caption">imdb</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.bollywoodhungama.com/')">
+    <img src="https://play-lh.googleusercontent.com/7FuAbn7jfsrxzCQ4DkbByvJGPQtjNs8X3orbVYKzyC7j4tVyDxDKBHX1JJFm03Cp9po" alt="bollywoodhungama">
+    <div class="poster-caption">bollywoodhungama</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.filmcompanion.in/companion-zone/scripts')">
+    <img src="https://yt3.googleusercontent.com/IqN0BAJtjCeY8lfUHRrU3OavODKaDY2a_zktzwiT6DUmv58mw9j5NfvuM2tOjwI4HE88BRDsKQ=s900-c-k-c0x00ffffff-no-rj" alt="filmcompanion">
+    <div class="poster-caption">filmcompanion</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.pinkvilla.com/')">
+    <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d2/a7/a7/d2a7a7a6-73ce-b332-7004-2693793ee8d9/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/1200x630wa.png" alt="pinkvilla">
+    <div class="poster-caption">pinkvilla</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.livemint.com/')">
+    <img src="https://i.pinimg.com/736x/90/a1/95/90a195c10737c8f5db752b274026509d.jpg" alt="mint">
+    <div class="poster-caption">mint</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.airtelxstream.in/')">
+    <img src="https://mir-s3-cdn-cf.behance.net/projects/404/9a124c190577423.Y3JvcCw3NDEsNTgwLDM1Miw2MA.jpg" alt="airtelxstream">
+    <div class="poster-caption">airtelxstream</div>
+  </div>
+
+  <!-- Repeat same items for smooth seamless scroll -->
+  <div class="poster-item" onclick="openExternal('https://www.digit.in/digit-binge/movies/')">
+    <img src="https://static.digit.in/digit_assets/images/digit_binge_small.jpg" alt="digit-binge">
+    <div class="poster-caption">digit-binge</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.mxplayer.in/')">
+    <img src="https://img.utdstc.com/screen/ea9/d66/ea9d66bc6a55e61607e9bd47e8386b4b8a8a1eb44a1fbd204c4bbf744b82d755:600" alt="mxplayer">
+    <div class="poster-caption">mxplayer</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.filmcompanion.in/companion-zone/scripts')">
+    <img src="https://yt3.googleusercontent.com/IqN0BAJtjCeY8lfUHRrU3OavODKaDY2a_zktzwiT6DUmv58mw9j5NfvuM2tOjwI4HE88BRDsKQ=s900-c-k-c0x00ffffff-no-rj" alt="filmcompanion">
+    <div class="poster-caption">filmcompanion</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.pinkvilla.com/')">
+    <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d2/a7/a7/d2a7a7a6-73ce-b332-7004-2693793ee8d9/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/1200x630wa.png" alt="pinkvilla">
+    <div class="poster-caption">pinkvilla</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.livemint.com/')">
+    <img src="https://i.pinimg.com/736x/90/a1/95/90a195c10737c8f5db752b274026509d.jpg" alt="mint">
+    <div class="poster-caption">mint</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.airtelxstream.in/')">
+    <img src="https://mir-s3-cdn-cf.behance.net/projects/404/9a124c190577423.Y3JvcCw3NDEsNTgwLDM1Miw2MA.jpg" alt="airtelxstream">
+    <div class="poster-caption">airtelxstream</div>
+  </div>
+</div>
+</div>
+</div>
+</div>
+<div id="offersCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3200">
+  <div class="carousel-inner">
+      <div class="carousel-item active">
+          <img src="https://assets-in-gm.bmscdn.com/promotions/cms/creatives/1754044487027_offeroftheweekstreamsavedesktopaug.jpg" class="d-block w-100">
+        </div>
+        <div class="carousel-item">
+          <img src="https://assets-in-gm.bmscdn.com/promotions/cms/creatives/1744877848242_revplaycard1240x300.jpg" class="d-block w-100">
+        </div>
+        <div class="carousel-item">
+          <img src="https://assetscdn1.paytm.com/images/catalog/view_item/2973903/21258581569298755.png?format=webp&imwidth=1750" class="d-block w-100">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- NETFLIX-STYLE HORIZONTAL POSTER ROW for Food Delivery -->
+<section id="food" class="mb-28">
+<div class="section-title">
+<div class="glass-pill">Travel Booking</div>
+<div class="section-sub">Open app websites</div>
+</div>
+
+<div class="poster-row">
+<!-- poster-track duplicated (2x) for seamless scroll -->
+<div class="poster-track" id="posterTrack">
+  <!-- Slide set A -->
+  <div class="poster-item" onclick="openExternal('https://www.makemytrip.com/')">
+    <img src="https://play-lh.googleusercontent.com/fs4b_PJqDHXdUyLeP61GiK4jAkFNyz3ffpzIBpvXCV4B4DkcPKLniYNvQxOmKzHKVKk=w3840-h2160-rw" alt="makemytrip">
+    <div class="poster-caption">makemytrip</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.goibibo.com/')">
+    <img src="https://mir-s3-cdn-cf.behance.net/projects/404/d9e9d0152587871.Y3JvcCw4MDgsNjMyLDEyLDA.png" alt="goibibo">
+    <div class="poster-caption">goibibo</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.in.cheapflights.com/')">
+    <img src="https://www.shutterstock.com/image-vector/appeal-take-advantage-cheap-flight-600nw-2498404263.jpg" alt="cheapflights">
+    <div class="poster-caption">cheapflights</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.ixigo.com/')">
+    <img src="https://play-lh.googleusercontent.com/5nQtqZLwBbUawpaKu00s6zTu81TKFVr3tcaPRN1rtIihu5Xgx9Sj7pBAdr7jlMj8858" alt="ixigo">
+    <div class="poster-caption">ixigo</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.yatra.com/')">
+    <img src="https://inc42.com/cdn-cgi/image/quality=75/https://asset.inc42.com/2025/02/Yatra-feature-760x570.jpg" alt="yatra">
+    <div class="poster-caption">yatra</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.cleartrip.com/')">
+    <img src="https://static-asset.inc42.com/social/Cleartrip_datalabs-inc42.jpg" alt="cleartrip">
+    <div class="poster-caption">cleartrip</div>
+  </div>
+
+  <!-- Repeat same items for smooth seamless scroll -->
+  <div class="poster-item" onclick="openExternal('https://www.skyscanner.co.in/')">
+    <img src="https://i.vimeocdn.com/video/815415467-dfd8fd12e039c66d3d2fc14a157d5d2cddc8b90d46d8f41198c8d7c8903a6e13-d?f=webp" alt="skyscanner">
+    <div class="poster-caption">skyscanner</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.goindigo.in/flights')">
+    <img src="https://media.licdn.com/dms/image/v2/D5610AQERH-hh8yzVtg/image-shrink_800/image-shrink_800/0/1731306602006?e=2147483647&v=beta&t=n9IA5FJUnUkgSKYjRsDnDPkQu5YueZGPLH_YcFcPU90" alt="goindigo">
+    <div class="poster-caption">goindigo</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.in.cheapflights.com/')">
+    <img src="https://www.shutterstock.com/image-vector/appeal-take-advantage-cheap-flight-600nw-2498404263.jpg" alt="cheapflights">
+    <div class="poster-caption">cheapflights</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.ixigo.com/')">
+    <img src="https://play-lh.googleusercontent.com/5nQtqZLwBbUawpaKu00s6zTu81TKFVr3tcaPRN1rtIihu5Xgx9Sj7pBAdr7jlMj8858" alt="ixigo">
+    <div class="poster-caption">ixigo</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.yatra.com/')">
+    <img src="https://inc42.com/cdn-cgi/image/quality=75/https://asset.inc42.com/2025/02/Yatra-feature-760x570.jpg" alt="yatra">
+    <div class="poster-caption">yatra</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.cleartrip.com/')">
+    <img src="https://static-asset.inc42.com/social/Cleartrip_datalabs-inc42.jpg" alt="cleartrip">
+    <div class="poster-caption">cleartrip</div>
+  </div>
+</div>
+</div>
+</div>
+</div>
+<div id="offersCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3200">
+  <div class="carousel-inner">
+      <div class="carousel-item active">
+          <img src="https://www.yatra.com/react-home/_next/image?url=%2Freact-home%2F_next%2Fstatic%2Fmedia%2Fyt-banner.858f912b.jpg&w=3840&q=75" class="d-block w-100">
+        </div>
+        <div class="carousel-item">
+          <img src="https://www.yatra.com/react-home/_next/image?url=%2Freact-home%2F_next%2Fstatic%2Fmedia%2Fbanner.bf7ac579.jpg&w=3840&q=75" class="d-block w-100">
+        </div>
+        <div class="carousel-item">
+          <img src="https://ns.yatracdn.com/common/images/Banners/Dom-Flights-SRP.jpg" class="d-block w-100">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<!-- NETFLIX-STYLE HORIZONTAL POSTER ROW for Food Delivery -->
+<section id="food" class="mb-28">
+<div class="section-title">
+<div class="glass-pill">Hotels & journey tickets</div>
+<div class="section-sub">Open app websites</div>
+</div>
+
+<div class="poster-row">
+<!-- poster-track duplicated (2x) for seamless scroll -->
+<div class="poster-track" id="posterTrack">
+  <!-- Slide set A -->
+  <div class="poster-item" onclick="openExternal('https://www.airindia.com/')">
+    <img src="https://i.pinimg.com/564x/6c/66/ce/6c66cefa7bdd77373cad94de3d55d1b0.jpg" alt="airindia">
+    <div class="poster-caption">airindia</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.akasaair.com/')">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRJ3Gq_woK4rbx6iyGpcNLtyaO4ks5dmUjDpw&s" alt="akasaair">
+    <div class="poster-caption">akasaair</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.vistra.com/')">
+    <img src="https://i0.wp.com/aerocareers.co.uk/wp-content/uploads/2022/07/vistara_logo.jpg?fit=250%2C250&ssl=1" alt="vistra">
+    <div class="poster-caption">vistra</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://equery.irctc.co.in/irctc_equery/')">
+    <img src="https://images.indianexpress.com/2025/07/irctc_a37773.jpg" alt="irctc">
+    <div class="poster-caption">irctc</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.abhibus.com/')">
+    <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/54/3a/7a/543a7a56-2c20-8683-86e6-0a1ecc4aff5b/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/1200x600wa.png" alt="abhibus">
+    <div class="poster-caption">abhibus</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.redbus.in/')">
+    <img src="https://www.99cashdeals.com/blog/wp-content/uploads/2025/01/red-bus-india-google-maps-1200x675-1.png" alt="redbus">
+    <div class="poster-caption">redbus</div>
+  </div>
+
+  <!-- Repeat same items for smooth seamless scroll -->
+  <div class="poster-item" onclick="openExternal('https://www.oyorooms.com/')">
+    <img src="https://play-lh.googleusercontent.com/vjwvFI_MnaaDIp9P4pbk4XbYNDpo0Vl5o9LspNP9vX9kcidGSQ0iqV1r0fuX7BCt4qA" alt="oyorooms">
+    <div class="poster-caption">oyorooms</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.treebo.com/')">
+    <img src="https://freshershunt.in/wp-content/uploads/2024/04/Treebo-Hotels-300x166.png" alt="treebo">
+    <div class="poster-caption">treebo</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.vistra.com/')">
+    <img src="https://i0.wp.com/aerocareers.co.uk/wp-content/uploads/2022/07/vistara_logo.jpg?fit=250%2C250&ssl=1" alt="vistra">
+    <div class="poster-caption">vistra</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://equery.irctc.co.in/irctc_equery/')">
+    <img src="https://images.indianexpress.com/2025/07/irctc_a37773.jpg" alt="irctc">
+    <div class="poster-caption">irctc</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.abhibus.com/')">
+    <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/54/3a/7a/543a7a56-2c20-8683-86e6-0a1ecc4aff5b/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/1200x600wa.png" alt="abhibus">
+    <div class="poster-caption">abhibus</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.redbus.in/')">
+    <img src="https://www.99cashdeals.com/blog/wp-content/uploads/2025/01/red-bus-india-google-maps-1200x675-1.png" alt="redbus">
+    <div class="poster-caption">redbus</div>
+  </div>
+</div>
+</div>
+</div>
+</div>
+<div id="offersCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3200">
+  <div class="carousel-inner">
+      <div class="carousel-item active">
+          <img src="https://assets.oyoroomscdn.com/cmsMedia/8832fad8-25a1-4a70-a28f-6116811c625b.jpg" class="d-block w-100">
+        </div>
+        <div class="carousel-item">
+          <img src="https://assets.oyoroomscdn.com/cmsMedia/33e8565d-f803-49ab-9269-a4bc97cd835d.jpg" class="d-block w-100">
+        </div>
+        <div class="carousel-item">
+          <img src="https://images.ixigo.com/image/upload/trains/trains/38115fce6e39234b7aaf002145216ea8-mkkqq.webp" class="d-block w-100">
+        </div>
+        <div class="carousel-item">
+          <img src="https://b.zmtcdn.com/data/o2_assets/e067a1cf0d3fe27b366402b98b994e9f1716296909.png" class="d-block w-100">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+<!-- NETFLIX-STYLE HORIZONTAL POSTER ROW for Food Delivery -->
+<section id="food" class="mb-28">
+<div class="section-title">
+<div class="glass-pill">TripGo& Cab Booking</div>
+<div class="section-sub">Open app websites</div>
+</div>
+
+<div class="poster-row">
+<!-- poster-track duplicated (2x) for seamless scroll -->
+<div class="poster-track" id="posterTrack">
+  <!-- Slide set A -->
+  <div class="poster-item" onclick="openExternal('https://book.olacabs.com/location')">
+    <img src="https://www-us2.api.concursolutions.com/appcenter/api/v3/listings/57fd5e96140411120087e9dd/images/584b3ee7b490ec6ac904e93d?v=1481326311944&lang=en-us" alt="olacabs">
+    <div class="poster-caption">olacabs</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.uber.com')">
+    <img src="https://cdn.intuji.com/2023/03/mariia-shalabaieva-L-QMHKQxtPI-unsplash-scaled-1.jpg" alt="uber">
+    <div class="poster-caption">uber</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.rapido.bike/Home')">
+    <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4c/df/44/4cdf44b0-1e08-521e-5b2e-280fb2f0a625/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/1200x600wa.png" alt="rapido">
+    <div class="poster-caption">rapido</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://nammayatri.in/')">
+    <img src="https://media.licdn.com/dms/image/v2/D5605AQGaljhDJp3-gg/feedshare-thumbnail_720_1280/feedshare-thumbnail_720_1280/0/1681493126669?e=2147483647&v=beta&t=GPsxguHwRipm5c5yFvF4Lu038a3PkBbB3SphgPgl49o" alt="nammayatri">
+    <div class="poster-caption">nammayatri</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://jugnoo.io/')">
+    <img src="https://static-asset.inc42.com/social/Jugnoo_datalabs-inc42.jpg" alt="jugnoo">
+    <div class="poster-caption">jugnoo</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.bikewale.com/')">
+    <img src="https://images.livemint.com/img/2020/04/01/600x338/TA_(68)_1555996496246_1585749016957.png" alt="bikewale">
+    <div class="poster-caption">bikewale</div>
+  </div>
+
+  <!-- Repeat same items for smooth seamless scroll -->
+  <div class="poster-item" onclick="openExternal('https://www.royalbrothers.com/')">
+    <img src="https://i.scdn.co/image/ab67616d0000b273c8d66a0a4bd609d374279b13" alt="royalbrothers">
+    <div class="poster-caption">royalbrothers</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.onnbikes.com/')">
+    <img src="https://play-lh.googleusercontent.com/dGca5nMIFV_RgFks34a9NQn9ums6pHN_nPFU9IMQF0cmweKwlL0oy4OV2L2VFtOK_Q" alt="onnbikes">
+    <div class="poster-caption">onnbikes</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.rapido.bike/Home')">
+    <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4c/df/44/4cdf44b0-1e08-521e-5b2e-280fb2f0a625/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/1200x600wa.png" alt="rapido">
+    <div class="poster-caption">rapido</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://nammayatri.in/')">
+    <img src="https://media.licdn.com/dms/image/v2/D5605AQGaljhDJp3-gg/feedshare-thumbnail_720_1280/feedshare-thumbnail_720_1280/0/1681493126669?e=2147483647&v=beta&t=GPsxguHwRipm5c5yFvF4Lu038a3PkBbB3SphgPgl49o" alt="nammayatri">
+    <div class="poster-caption">nammayatri</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://jugnoo.io/')">
+    <img src="https://static-asset.inc42.com/social/Jugnoo_datalabs-inc42.jpg" alt="jugnoo">
+    <div class="poster-caption">jugnoo</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.bikewale.com/')">
+    <img src="https://images.livemint.com/img/2020/04/01/600x338/TA_(68)_1555996496246_1585749016957.png" alt="bikewale">
+    <div class="poster-caption">bikewale</div>
+  </div>
+</div>
+</div>
+</div>
+
+</div>
+<div id="offersCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3200">
+  <div class="carousel-inner">
+      <div class="carousel-item active">
+          <img src="https://www.royalenfield.com/content/dam/royal-enfield/india/rides/marquee-rides/himalayan-odessey-2025/himalayan-odyssey-2025-desktop-kv-1920x750.jpg" class="d-block w-100">
+        </div>
+        <div class="carousel-item">
+          <img src="https://www.royalenfield.com/content/dam/royal-enfield/india/rides/marquee-rides/tour-of-buthan/banner-2025/tour-of-bhutan.jpg" class="d-block w-100">
+        </div>
+        <div class="carousel-item">
+          <img src="https://www.royalenfield.com/content/dam/royal-enfield/india/rides/marquee-rides/moto-himalayan-mustang-2025/banner/kv-banner-revised-desktop.png" class="d-block w-100">
+        </div>
+      </div>
+</div>
+</div>
+<!-- NETFLIX-STYLE HORIZONTAL POSTER ROW for Food Delivery -->
+<section id="food" class="mb-28">
+<div class="section-title">
+<div class="glass-pill">Temple Tickets</div>
+<div class="section-sub">Open app websites</div>
+</div>
+
+<div class="poster-row">
+<!-- poster-track duplicated (2x) for seamless scroll -->
+<div class="poster-track" id="posterTrack">
+  <!-- Slide set A -->
+  <div class="poster-item" onclick="openExternal('https://ttdevasthanams.ap.gov.in/home/dashboard')">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgEidwYboD8L9dnORNOM78W6wCxpLawrF-Fie2CQvLjGkduzsJMxpmvYlUhAunFawD7Sg&usqp=CAU" alt="TTD">
+    <div class="poster-caption">TTD</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://sabarimala.kerala.gov.in/')">
+    <img src="https://yt3.googleusercontent.com/V81dzGDytEV-Jbvl2F0GWDu03vTJj9Kq9oELTwtPC6Qso2jtfe3HAgbfsxaDcMX52mTBS8-oRZ0=s900-c-k-c0x00ffffff-no-rj" alt="sabarimala">
+    <div class="poster-caption">sabarimala</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.maavaishnodevi.org/')">
+    <img src="https://i.ytimg.com/vi/oEiWpFymiyg/hq720.jpg?sqp=-oaymwE7CK4FEIIDSFryq4qpAy0IARUAAAAAGAElAADIQj0AgKJD8AEB-AH-HYAC8BCKAgwIABABGH8gEygcMA8=&rs=AOn4CLC6lIgz2udJOVoJWKeYYK4pjwDgfA" alt="maavaishnodevi">
+    <div class="poster-caption">maavaishnodevi</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.sai.org.in/')">
+    <img src="https://static.wixstatic.com/media/21f63e_23ea31c99b73491cbf89575df145dd2a~mv2.png/v1/fill/w_416,h_490,al_c,lg_1,q_85,enc_avif,quality_auto/shirdi%20Sai%20Famus%20temple%20in%20india%20%20_edite.png" alt="sai">
+    <div class="poster-caption">sai</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://yatradham.gujarat.gov.in/Index')">
+    <img src="https://img.freepik.com/premium-vector/picture-somnath-temple-with-red-flag-it_1271916-15.jpg" alt="yatradham">
+    <div class="poster-caption">yatradham</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://bookmydarshan.in/')">
+    <img src="https://media.licdn.com/dms/image/v2/D560BAQHC8rFtvf0DSQ/company-logo_200_200/company-logo_200_200/0/1680853854279/bookmydarshan_logo?e=2147483647&v=beta&t=jY9kFmykpGxhlXL_cfyBgD3oxlYb9ZRqf8JgVlwLFJM" alt="bookmydarshan">
+    <div class="poster-caption">bookmydarshan</div>
+  </div>
+
+  <!-- Repeat same items for smooth seamless scroll -->
+  <div class="poster-item" onclick="openExternal('https://www.aptemples.ap.gov.in/en-in/home')">
+    <img src="https://www.govtjobsblog.in/wp-content/uploads/2023/12/AP-Endowments-Department.png" alt="aptemples">
+    <div class="poster-caption">aptemples</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://badrinath-kedarnath.gov.in/')">
+    <img src="https://thumbs.dreamstime.com/b/print-342164325.jpg" alt="badrinath-kedarnath">
+    <div class="poster-caption">badrinath-kedarnath</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.maavaishnodevi.org/')">
+    <img src="https://i.ytimg.com/vi/oEiWpFymiyg/hq720.jpg?sqp=-oaymwE7CK4FEIIDSFryq4qpAy0IARUAAAAAGAElAADIQj0AgKJD8AEB-AH-HYAC8BCKAgwIABABGH8gEygcMA8=&rs=AOn4CLC6lIgz2udJOVoJWKeYYK4pjwDgfA" alt="maavaishnodevi">
+    <div class="poster-caption">maavaishnodevi</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.sai.org.in/')">
+    <img src="https://static.wixstatic.com/media/21f63e_23ea31c99b73491cbf89575df145dd2a~mv2.png/v1/fill/w_416,h_490,al_c,lg_1,q_85,enc_avif,quality_auto/shirdi%20Sai%20Famus%20temple%20in%20india%20%20_edite.png" alt="sai">
+    <div class="poster-caption">sai</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://yatradham.gujarat.gov.in/Index')">
+    <img src="https://img.freepik.com/premium-vector/picture-somnath-temple-with-red-flag-it_1271916-15.jpg" alt="yatradham">
+    <div class="poster-caption">yatracdn</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://bookmydarshan.in/')">
+    <img src="https://media.licdn.com/dms/image/v2/D560BAQHC8rFtvf0DSQ/company-logo_200_200/company-logo_200_200/0/1680853854279/bookmydarshan_logo?e=2147483647&v=beta&t=jY9kFmykpGxhlXL_cfyBgD3oxlYb9ZRqf8JgVlwLFJM" alt="bookmydarshan">
+    <div class="poster-caption">bookmydarshan</div>
+  </div>
+</div>
+</div>
+</div>
+</div>
+<div id="offersCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3200">
+  <div class="carousel-inner">
+      <div class="carousel-item active">
+          <img src="https://assets.thehansindia.com/h-upload/2025/03/23/1535581-ttd.webp" class="d-block w-100">
+        </div>
+        <div class="carousel-item">
+          <img src="https://travancoredevaswomboard.org/wp-content/uploads/2024/09/tdb.jpeg" class="d-block w-100">
+        </div>
+        <div class="carousel-item">
+          <img src="https://shivshankartirthyatra.com/blog/wp-content/uploads/2024/10/5-Top-Temples-to-Visit-During-Dwarka-Dham-Yatra-1080x675.jpg" class="d-block w-100">
+        </div>
+        <div class="carousel-item">
+          <img src="https://bookmydarshan.in/admin/files/683438211b1ef_WhatsApp%20Image%202025-05-26%20at%2014.28.49_05233eef.jpg" class="d-block w-100">
+        </div>
+        <div class="carousel-item">
+          <img src="https://i.ytimg.com/vi/tOi7P4xg8p4/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLDXYiNYPpHFSaOvpBVbRUI4cyqtlQ" class="d-block w-100">
+        </div>
+      </div>
+    </div>
+    <!-- NETFLIX-STYLE HORIZONTAL POSTER ROW for Food Delivery -->
+    <section id="food" class="mb-28">
+    <div class="section-title">
+    <div class="glass-pill">Global Social media</div>
+    <div class="section-sub">Open app websites</div>
+    </div>
+    
+    <div class="poster-row">
+    <!-- poster-track duplicated (2x) for seamless scroll -->
+    <div class="poster-track" id="posterTrack">
+      <!-- Slide set A -->
+      <div class="poster-item" onclick="openExternal('https://www.facebook.com/')">
+        <img src="https://store-images.s-microsoft.com/image/apps.30645.9007199266245907.cb06f1f9-9154-408e-b4ef-d19f2325893b.ac3b465e-4384-42a8-9142-901c0405e1bc" alt="facebook">
+        <div class="poster-caption">facebook</div>
+      </div>
+      <div class="poster-item" onclick="openExternal('https://www.instagram.com/')">
+        <img src="https://cdn.logojoy.com/wp-content/uploads/20230511124058/instagram-new-gradient-logo-animation.gif" alt="instagram">
+        <div class="poster-caption">instagram</div>
+      </div>
+      <div class="poster-item" onclick="openExternal('https://www.threads.com/?hl=en')">
+        <img src="https://static.cdninstagram.com/rsrc.php/v4/yK/r/-fFyD6YK6t6.png" alt="threads">
+        <div class="poster-caption">threads</div>
+      </div>
+      <div class="poster-item" onclick="openExternal('https://twitter.com')">
+        <img src="https://store-images.microsoft.com/image/apps.57874.9007199266244427.12d00104-ac5d-4406-ad7b-66f678d54e19.e9fa7d2a-16a1-437c-bbd5-cf0e4e2d2c70" alt="twitter">
+        <div class="poster-caption">twitter</div>
+      </div>
+      <div class="poster-item" onclick="openExternal('https://www.youtube.com/')">
+        <img src="https://static.vecteezy.com/system/resources/previews/018/910/700/non_2x/youtube-logo-youtube-icon-youtube-symbol-free-free-vector.jpg" alt="youtube">
+        <div class="poster-caption">youtube</div>
+      </div>
+      <div class="poster-item" onclick="openExternal('https://www.linkedin.com/')">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCTP0ur-UZz_pqLT7eN54wxb1HlOvW02OyngnmGh1IefsVhV1lgUYKYVDgq1NX-B1p0v8&usqp=CAU" alt="linkedin">
+        <div class="poster-caption">linkedin</div>
+      </div>
+    
+      <!-- Repeat same items for smooth seamless scroll -->
+      <div class="poster-item" onclick="openExternal('https://www.snapchat.com/')">
+        <img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/69/f7/94/69f79458-01d5-3713-ae43-71967b3bd138/AppleWatch_Splash.png/300x0w.jpg" alt="snapchat">
+        <div class="poster-caption">snapchat</div>
+      </div>
+      <div class="poster-item" onclick="openExternal('https://in.pinterest.com/')">
+        <img src="https://www.logo.wine/a/logo/Pinterest/Pinterest-Icon-White-Dark-Background-Logo.wine.svg" alt="pinterest">
+        <div class="poster-caption">pinterest</div>
+      </div>
+      <div class="poster-item" onclick="openExternal('https://www.threads.com/?hl=en')">
+        <img src="https://static.cdninstagram.com/rsrc.php/v4/yK/r/-fFyD6YK6t6.png" alt="threads">
+        <div class="poster-caption">threads</div>
+      </div>
+      <div class="poster-item" onclick="openExternal('https://twitter.com')">
+        <img src="https://store-images.microsoft.com/image/apps.57874.9007199266244427.12d00104-ac5d-4406-ad7b-66f678d54e19.e9fa7d2a-16a1-437c-bbd5-cf0e4e2d2c70" alt="twitter">
+        <div class="poster-caption">twitter</div>
+      </div>
+      <div class="poster-item" onclick="openExternal('https://www.youtube.com/')">
+        <img src="https://static.vecteezy.com/system/resources/previews/018/910/700/non_2x/youtube-logo-youtube-icon-youtube-symbol-free-free-vector.jpg" alt="youtube">
+        <div class="poster-caption">youtube</div>
+      </div>
+      <div class="poster-item" onclick="openExternal('https://www.linkedin.com/')">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCTP0ur-UZz_pqLT7eN54wxb1HlOvW02OyngnmGh1IefsVhV1lgUYKYVDgq1NX-B1p0v8&usqp=CAU" alt="linkedin">
+        <div class="poster-caption">linkedin</div>
+      </div>
+    </div>
+    </div>
+    </div>
+  </div>
+  <!-- NETFLIX-STYLE HORIZONTAL POSTER ROW for Food Delivery -->
+  <section id="food" class="mb-28">
+  <div class="section-title">
+  <div class="glass-pill">media icons</div>
+  <div class="section-sub">Open app websites</div>
+  </div>
+  
+  <div class="poster-row">
+  <!-- poster-track duplicated (2x) for seamless scroll -->
+  <div class="poster-track" id="posterTrack">
+    <!-- Slide set A -->
+    <div class="poster-item" onclick="openExternal('https://www.google.com/')">
+      <img src="https://static.dezeen.com/uploads/2025/05/sq-google-g-logo-update_dezeen_2364_col_0-852x852.jpg" alt="google">
+      <div class="poster-caption">google</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://www.reddit.com/')">
+      <img src="https://cdn.prod.website-files.com/6661fe6bc11e42cfb125d619/67acea785d482922d793d2fc_reddit_snoo.jpg" alt="reddit">
+      <div class="poster-caption">reddit</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://sharechat.com/trending')">
+      <img src="https://media2.themorningcontext.com/media/posts_images/160125_Sharechat_News_Brief.JPG" alt="sharechat">
+      <div class="poster-caption">sharechat</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://mojapp.in/')">
+      <img src="https://static.theprint.in/wp-content/uploads/2022/02/mojs-creators-are-getting-noticed-by-the-best-of-bollywood.jpg" alt="moj">
+      <div class="poster-caption">moj</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://www.whatsapp.com/')">
+      <img src="https://store-images.s-microsoft.com/image/apps.8453.13655054093851568.4a371b72-2ce8-4bdb-9d83-be49894d3fa0.7f3687b9-847d-4f86-bb5c-c73259e2b38e" alt="whatsapp">
+      <div class="poster-caption">whatsapp</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://web.telegram.org/a/')">
+      <img src="https://cdn.pixabay.com/photo/2021/12/27/10/50/telegram-6896827_1280.png" alt="telegram">
+      <div class="poster-caption">telegram</div>
+    </div>
+  
+    <!-- Repeat same items for smooth seamless scroll -->
+    <div class="poster-item" onclick="openExternal('https://signal.org/')">
+      <img src="https://play-lh.googleusercontent.com/FtGKSwVtpmMxKoJrJuI837DkYGRsqlMdiVPAd8bomLQZ3_Hc55XokY_dYdXKgGagiYs" alt="signal">
+      <div class="poster-caption">signal</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://www.bbc.com/')">
+      <img src="https://yt3.googleusercontent.com/v4JamQ9B-PUiJHjmZQs9UwTaoLQW8vijJMMpV5QvA2wHQ6iwWM8Q1s6O4jgTl0dtDigVWAi7SA=s900-c-k-c0x00ffffff-no-rj" alt="bbc">
+      <div class="poster-caption">bbc</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://sharechat.com/trending')">
+      <img src="https://media2.themorningcontext.com/media/posts_images/160125_Sharechat_News_Brief.JPG" alt="sharechat">
+      <div class="poster-caption">sharechat</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://mojapp.in/')">
+      <img src="https://static.theprint.in/wp-content/uploads/2022/02/mojs-creators-are-getting-noticed-by-the-best-of-bollywood.jpg" alt="moj">
+      <div class="poster-caption">moj</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://www.whatsapp.com/')">
+      <img src="https://store-images.s-microsoft.com/image/apps.8453.13655054093851568.4a371b72-2ce8-4bdb-9d83-be49894d3fa0.7f3687b9-847d-4f86-bb5c-c73259e2b38e" alt="whatsapp">
+      <div class="poster-caption">whatsapp</div>
+    </div>
+    <div class="poster-item" onclick="openExternal('https://web.telegram.org/a/')">
+      <img src="https://cdn.pixabay.com/photo/2021/12/27/10/50/telegram-6896827_1280.png" alt="telegram">
+      <div class="poster-caption">telegram</div>
+    </div>
+  </div>
+  </div>
+  </div>
+</div>
+<!-- NETFLIX-STYLE HORIZONTAL POSTER ROW for Food Delivery -->
+<section id="food" class="mb-28">
+<div class="section-title">
+<div class="glass-pill">Popular Newspapers in India</div>
+<div class="section-sub">Open app websites</div>
+</div>
+
+<div class="poster-row">
+<!-- poster-track duplicated (2x) for seamless scroll -->
+<div class="poster-track" id="posterTrack">
+  <!-- Slide set A -->
+  <div class="poster-item" onclick="openExternal('https://timesofindia.indiatimes.com')">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQps8ve-lA2zYqKa6DA_-em5XLdgScm0h24Q&s" alt="timesofindia">
+    <div class="poster-caption">timesofindia</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.thehindu.com')">
+    <img src="https://logodix.com/logo/666305.jpg" alt="thehindu">
+    <div class="poster-caption">thehindu</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.hindustantimes.com')">
+    <img src="https://garciamedia.com/wp-content/uploads/2020/08/Screen-Shot-2020-08-31-at-7.11.00-AM-1024x806.png" alt="hindustantimes">
+    <div class="poster-caption">hindustantimes</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://indianexpress.com')">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSBHgOQ3kOtx6-WFbL2qa2kvh1actbhA6sF_A&s" alt="indianexpress">
+    <div class="poster-caption">indianexpress</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.deccanchronicle.com')">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQporyrDMw8SasNyOMYuuQAuawA8zaG4H5FIg&s" alt="deccanchronicle">
+    <div class="poster-caption">deccanchronicle</div>
+  </div>
+  <div class="poster-item" onclick="openExternal(' https://www.jagran.com')">
+    <img src="https://i0.wp.com/www.agencyreporter.com/wp-content/uploads/2018/07/Wow-Awards.png?fit=742%2C415&ssl=1" alt="jagran">
+    <div class="poster-caption">jagran</div>
+  </div>
+
+  <!-- Repeat same items for smooth seamless scroll -->
+  <div class="poster-item" onclick="openExternal('https://www.eenadu.net')">
+    <img src="https://play-lh.googleusercontent.com/gjC4N6FUlFP1eGIxhoLqOZcTM-9FJda0GIx2rgFyHvmvIpzclUVKumaeLGAKNQfi-40" alt="eenadu">
+    <div class="poster-caption">eenadu</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.sakshi.com')">
+    <img src="https://img-cdn.publive.online/fit-in/853x480/filters:format(webp)/afaqs/media/post_attachments/059089df212b9708c0d68658fed45fe398117c041bec0af6d6034c93ede1c538.png" alt="sakshi">
+    <div class="poster-caption">sakshi</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.hindustantimes.com')">
+    <img src="https://garciamedia.com/wp-content/uploads/2020/08/Screen-Shot-2020-08-31-at-7.11.00-AM-1024x806.png" alt="hindustantimes">
+    <div class="poster-caption">hindustantimes</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://indianexpress.com')">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSBHgOQ3kOtx6-WFbL2qa2kvh1actbhA6sF_A&s" alt="indianexpress">
+    <div class="poster-caption">indianexpress</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.deccanchronicle.com')">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQporyrDMw8SasNyOMYuuQAuawA8zaG4H5FIg&s" alt="deccanchronicle">
+    <div class="poster-caption">deccanchronicle</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.jagran.com')">
+    <img src="https://i0.wp.com/www.agencyreporter.com/wp-content/uploads/2018/07/Wow-Awards.png?fit=742%2C415&ssl=1" alt="thefoxykind">
+    <div class="poster-caption">jagran</div>
+  </div>
+</div>
+</div>
+</div>
+</div>
+<!-- NETFLIX-STYLE HORIZONTAL POSTER ROW for Food Delivery -->
+<section id="food" class="mb-28">
+<div class="section-title">
+<div class="glass-pill">Popular Newspapers in the World</div>
+<div class="section-sub">Open app websites</div>
+</div>
+
+<div class="poster-row">
+<!-- poster-track duplicated (2x) for seamless scroll -->
+<div class="poster-track" id="posterTrack">
+  <!-- Slide set A -->
+  <div class="poster-item" onclick="openExternal('https://www.nytimes.com')">
+    <img src="https://dekalblibrary.org/images/resources/logos/nyt-logo.jpg" alt="nytimes">
+    <div class="poster-caption">nytimes</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.theguardian.com')">
+    <img src="https://i.pinimg.com/736x/3e/ab/ae/3eabae6b843c200be67840755b34a19c.jpg" alt="theguardian">
+    <div class="poster-caption">theguardian</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.washingtonpost.com')">
+    <img src="https://theaudiencers.com/wp-content/uploads/2023/10/washington-post-logo.png" alt="washingtonpost">
+    <div class="poster-caption">washingtonpost</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.wsj.com')">
+    <img src="https://camo.githubusercontent.com/cb5f0c43389f9e78c51a2fd02d0150391eb079b0db79913c167ae74197d00f04/687474703a2f2f73666572696b2e6769746875622e696f2f77736a2f69636f6e2e706e67" alt="wsj">
+    <div class="poster-caption">wsj</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.bbc.com/news')">
+    <img src="https://play-lh.googleusercontent.com/pbYT0Rn-mvwgwu5gkhcxvOjrm3Vyyypk8izmNVGn3SmEHp3aRi1Mze5ok89ttx8A1Q" alt="bbc">
+    <div class="poster-caption">bbc</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.lemonde.fr')">
+    <img src="https://yt3.googleusercontent.com/gFshVvW2kY4GcfpOKgZ7LEKxrz8tc9Ck0c0bBXmRgnIbTxhgx6bvILAkLAmDZM6a6N1Pr53gXg=s900-c-k-c0x00ffffff-no-rj" alt="lemonde">
+    <div class="poster-caption">lemonde</div>
+  </div>
+
+  <!-- Repeat same items for smooth seamless scroll -->
+  <div class="poster-item" onclick="openExternal('https://www.smh.com.au')">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6WLV8BRglktqxcT0D6H1EHgfX86E74KJJNw&s" alt="smh">
+    <div class="poster-caption">smh</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.japantimes.co.jp')">
+    <img src="https://www.japantimes.co.jp/uploads/imported_images/uploads/2021/03/japantimes-logo_square.jpg" alt="japantimes">
+    <div class="poster-caption">japantimes</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.washingtonpost.com')">
+    <img src="https://theaudiencers.com/wp-content/uploads/2023/10/washington-post-logo.png" alt="washingtonpost">
+    <div class="poster-caption">washingtonpost</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.wsj.com')">
+    <img src="https://camo.githubusercontent.com/cb5f0c43389f9e78c51a2fd02d0150391eb079b0db79913c167ae74197d00f04/687474703a2f2f73666572696b2e6769746875622e696f2f77736a2f69636f6e2e706e67" alt="wsj">
+    <div class="poster-caption">wsj</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.bbc.com/news')">
+    <img src="https://play-lh.googleusercontent.com/pbYT0Rn-mvwgwu5gkhcxvOjrm3Vyyypk8izmNVGn3SmEHp3aRi1Mze5ok89ttx8A1Q" alt="bbc">
+    <div class="poster-caption">bbc</div>
+  </div>
+  <div class="poster-item" onclick="openExternal('https://www.lemonde.fr')">
+    <img src="https://yt3.googleusercontent.com/gFshVvW2kY4GcfpOKgZ7LEKxrz8tc9Ck0c0bBXmRgnIbTxhgx6bvILAkLAmDZM6a6N1Pr53gXg=s900-c-k-c0x00ffffff-no-rj" alt="lemonde">
+    <div class="poster-caption">lemonde</div>
+  </div>
+</div>
+</div>
+</div>
+</div>
+</section><!-- Section 6: Google Map -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center">Find Us</h2>
+        <div class="ratio ratio-16x9">
+            <iframe src="https://maps.google.com/maps?q=hyderabad&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                allowfullscreen></iframe>
+        </div>
+    </div>
+  </div>
+    </section>
+
+    <!-- Footer note -->
+    <footer style="padding:18px 0;color:rgba(255,255,255,0.6);text-align:center">
+      <footer style="background-color:#1e1e1e; color:#aaa; padding:40px 0; font-size:14px;">
+        <div style="max-width:1100px; margin:auto; padding:0 20px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;">
+            
+            <!-- Left: Links -->
+            <div style="display:flex; flex-wrap:wrap; gap:20px;">
+              <a href="#" style="color:#aaa; text-decoration:none;">ABOUT</a>
+              <a href="#" style="color:#aaa; text-decoration:none;">GIFT buzzly</a>
+              <a href="#" style="color:#aaa; text-decoration:none;">HELP</a>
+              <a href="#" style="color:#aaa; text-decoration:none;">SHOP</a>
+              <a href="#" style="color:#aaa; text-decoration:none;">CAREERS</a>
+              <a href="#" style="color:#aaa; text-decoration:none;">buzzly INSPIRES</a>
+            </div>
+      
+            <!-- Right: Logo -->
+            <div>
+              <img src="https://api.buzzly.co/logo/white/white" alt="buzzly Logo" style="height:25px;">
+            </div>
+      
+          </div>
+      
+          <hr style="border-color:#333; margin:20px 0;">
+      
+          <!-- Bottom: Company Info -->
+          <p style="margin:0; font-size:12px; color:#777;">
+            © 2025 Home Box Office, Inc. All Rights Reserved.  
+            This website may contain mature content.  
+            <a href="#" style="color:#aaa; text-decoration:none;">Privacy Policy</a> |
+            <a href="#" style="color:#aaa; text-decoration:none;">Terms of Use</a> |
+            <a href="#" style="color:#aaa; text-decoration:none;">Cookie Settings</a>
+          </p>
+      
+        </div>
+      </footer>
+    </footer>
+
+  </main>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // Show home with cinematic hide
+    function enterSite(){
+      const L = document.getElementById('loginScreen');
+      L.classList.add('hideLogin');
+      setTimeout(() => { L.style.display = 'none'; }, 800);
+    }
+
+    // open external site in new tab
+    function openExternal(url){
+      window.open(url, '_blank');
+    }
+
+    // Pause hero and offers carousel when user hovers (Bootstrap default also supports)
+    document.querySelectorAll('.carousel').forEach(c => {
+      c.addEventListener('mouseenter', () => {
+        const bs = bootstrap.Carousel.getInstance(c) || new bootstrap.Carousel(c);
+        try{ bs.pause(); } catch(e){}
+      });
+      c.addEventListener('mouseleave', () => {
+        const bs = bootstrap.Carousel.getInstance(c) || new bootstrap.Carousel(c);
+        try{ bs.cycle(); } catch(e){}
+      });
+    });
+
+    // When user hovers poster-row, pause CSS animation (already set via :hover in CSS)
+    // No extra JS needed.
+  </script>
+</body>
+</html>
+</body>
+</html>
